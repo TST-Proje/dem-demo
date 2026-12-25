@@ -1,0 +1,7 @@
+# Müşteri dokümanları herkese açık repoya girmesin
+*.docx
+*.doc
+*.pdf
+*.xlsx
+.DS_Store
+Thumbs.db
