@@ -12,7 +12,7 @@ const rel=s=>({0:'Bugün',1:'Yarın','-1':'Dün'})[diff(s,TODAY)]||fdg(s);
 const rl=s=>Math.abs(diff(s,TODAY))<2?rel(s).toLocaleLowerCase('tr'):rel(s);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const uid=()=>'x'+Math.random().toString(36).slice(2,9);
-const TIP={online:'Online',yuz:'Yüz yüze'};
+const MOD={online:'Online',yuz:'Yüz yüze'};
 const LV=['','Çok düşük','Düşük','Orta','İyi','Çok iyi'];
 const WORDS=['Sakin','Umutlu','Keyifli','Yorgun','Gergin','Üzgün','Kızgın','Kararsız'];
 const HAVA={g:'Güneşli',b:'Bulutlu',y:'Yağmurlu'};
@@ -29,26 +29,28 @@ const TPL=[
 
 function seed(){
  const t=(id,p,c,i,due,x={})=>({id,p,c,...TPL[i],due,status:'bekliyor',...x});
- const a=(id,p,c,d,time,type,x={})=>({id,p,c,date:D(d),time,type,link:'',...x});
- const S={v:1,mode:'dan',
+ const a=(id,p,c,d,time,type,x={})=>({id,p,c,date:D(d),time,type:p=='mert'?'my':type=='online'?'so':type=='yuz'?'sy':type,link:'',...x});
+ const S={v:2,mode:'dan',
  curC:'elif',curP:'selin',authC:'in',authP:'in',
- psy:{selin:{name:'Selin Arman',title:'Uzman Klinik Psikolog',types:['online','yuz'],addr:'Moda Cad. 41/3, Kadıköy',rem:{app:true,wa:false,sms:true,mail:false,when:'24 saat önce',freq:'Bir kez',anket:true}},
-  mert:{name:'Mert Aydın',title:'Uzman Psikolog',types:['yuz'],addr:'Bağdat Cad. 212/5, Maltepe',rem:{app:true,wa:false,sms:false,mail:true,when:'24 saat önce',freq:'Bir kez',anket:false}}},
+ psy:{selin:{name:'Selin Arman',title:'Uzman Klinik Psikolog',rule:'dogrudan',addr:'Moda Cad. 41/3, Kadıköy',rem:{app:true,wa:false,waOn:false,sms:true,mail:false,when:'24 saat önce',freq:'Bir kez',anket:true}},
+  mert:{name:'Mert Aydın',title:'Uzman Psikolog',rule:'dogrudan',addr:'Bağdat Cad. 212/5, Maltepe',rem:{app:true,wa:false,waOn:false,sms:false,mail:true,when:'24 saat önce',freq:'Bir kez',anket:false}}},
  cl:{elif:{name:'Elif Kaya',tel:'0555 010 20 30',trans:1,transAt:D(-40),psys:{selin:{st:'aktif',reg:true},mert:{st:'aktif',reg:true}}}},
+ types:{so:{p:'selin',name:'Bireysel seans',mode:'online',dur:50},sy:{p:'selin',name:'Bireysel seans',mode:'yuz',dur:50},si:{p:'selin',name:'İlk görüşme',mode:'yuz',dur:60},my:{p:'mert',name:'Bireysel seans',mode:'yuz',dur:45}},
+ hours:{selin:{week:[{id:'w1',days:[1,2,3,4],a:'09:00',b:'12:00',t:[]},{id:'w2',days:[1,2,3,4],a:'13:00',b:'18:00',t:[]},{id:'w3',days:[5],a:'10:00',b:'17:00',t:['so']}],sp:[{id:'s1',name:'Yarıyıl tatili',from:D(12),to:D(16),off:true},{id:'s2',name:'Eğitim haftası',from:D(19),to:D(21),a:'15:00',b:'18:00',t:[]}]},mert:{week:[{id:'w4',days:[2,4],a:'10:00',b:'16:00',t:[]}],sp:[]}},
+ tpl:TPL.map((x,i)=>({...x,id:'k'+i,p:null})),trs:{},
  appts:[],slots:[],blocks:[],notes:{},tasks:[],probs:[],docs:[],lib:[],moods:{},journal:[],routines:[],goals:[],notices:[],feed:[],
  ui:{dan:{tab:'bugun',sub:'takvim',day:TODAY,rng:30},psk:{tab:'bugun',view:'hafta',day:TODAY,q:'',fs:'',ft:''}}};
  [['can','Can Yıldız',1],['zeynep','Zeynep Acar',2],['burak','Burak Şahin',3],['derya','Derya Koç',1],['onur','Onur Demir',null],['nil','Nil Öztürk',3,'pasif'],['kerem','Kerem Aslan',null,'aktif',false]]
  .forEach(([id,name,trans,st='aktif',reg=true],i)=>S.cl[id]={name,tel:'0555 010 21 '+(30+i),trans,transAt:trans?D(-30):null,psys:{selin:{st,reg}}});
  S.cl.ada={name:'Ada Güneş',tel:'0555 010 22 40',trans:3,transAt:D(-12),psys:{mert:{st:'aktif',reg:true}}};
- S.appts=[a('e1','selin','elif',-26,'15:00','yuz'),a('e2','selin','elif',-19,'15:00','online'),a('e3','selin','elif',-5,'15:00','online'),a('e4','selin','elif',2,'15:00','online'),
+ S.appts=[a('e1','selin','elif',-26,'15:00','si'),a('e2','selin','elif',-19,'15:00','online'),a('e3','selin','elif',-5,'15:00','online'),a('e4','selin','elif',2,'15:00','online'),
  a('m1','mert','elif',-14,'10:00','yuz'),a('m2','mert','elif',6,'10:00','yuz'),a('m3','mert','ada',0,'14:00','yuz'),
  a('c0','selin','can',-7,'09:00','yuz'),a('c1','selin','can',0,'09:00','yuz'),a('z1','selin','zeynep',0,'11:00','online',{link:'https://example.com/gorusme/zeynep'}),a('b1','selin','burak',0,'14:00','yuz'),a('d1','selin','derya',0,'16:00','online'),
  a('o1','selin','onur',1,'10:00','yuz'),a('c2','selin','can',7,'09:00','yuz'),a('z2','selin','zeynep',-7,'11:00','online'),a('b2','selin','burak',-1,'14:00','yuz'),a('d2','selin','derya',-2,'16:00','online'),a('d3','selin','derya',2,'11:00','online'),a('n1','selin','nil',-34,'10:00','yuz'),a('o2','selin','onur',5,'13:00','online')];
- const sl=(p,d,time,types)=>S.slots.push({p,date:D(d),time,types});
- [1,2,5,6,8,9,12,13,15].forEach((d,i)=>{['11:00','14:00','16:00'].forEach((h,j)=>{if((i+j)%4&&!S.appts.some(x=>x.p=='selin'&&x.date==D(d)&&x.time==h))sl('selin',d,h,j==1?['online']:['online','yuz'])});if(i%2)sl('selin',d,'17:00',['yuz'])});
- [1,2,7,8,9,14].forEach(d=>['10:00','13:00'].forEach(h=>sl('mert',d,h,['yuz'])));
- for(let i=-2;i<16;i++)if(dow(D(i))%6)S.blocks.push({p:'selin',date:D(i),time:'12:00'});
- S.notes={e1:{text:'İlk seans. Geçiş dönemi ve iş yükü konuşuldu. Haftalık görüşme üzerinde anlaşıldı.',done:true},e2:{text:'Yıl sonu teslimleri nedeniyle uyku süresi kısalmış. Akşam rutini için küçük bir başlangıç belirlendi: telefon 23.00’te başka odada.',done:true},e3:{text:'Tatil dönüşü daha dinlenmiş. Toplantı öncesi gerginlik sürüyor. Nefes egzersizi verildi, gelecek seansta “hayır demek” konusuna dönülecek.',done:true},m1:{text:'Kariyer değişikliği seçenekleri listelendi.',done:true},c0:{text:'Sınav takvimi üzerinden haftalık plan çıkarıldı.',done:true},z2:{text:'Aile ziyareti sonrası değerlendirme yapıldı.',done:true},b2:{text:'',done:false},d2:{text:'İş görüşmesi hazırlığı konuşuldu.',done:true}};
+ S.blocks=[{p:'selin',date:D(1),time:'16:00'}];
+ S.tpl.push({id:'k7',p:'selin',kind:'egzersiz',title:'Hayır deme provası',desc:'Bu hafta küçük bir isteğe hayır de. Öncesinde ve sonrasında ne hissettiğini bir cümleyle yaz.'},{id:'k8',p:'selin',kind:'anket',title:'Hafta sonu bakışı',desc:'Hafta sonu bittiğinde doldur.',qs:[{q:'Dinlenebildin mi?',t:'e'},{q:'Haftaya ne kadar hazır hissediyorsun?',t:'s'}]});
+ S.trs={e3:{sec:2940,lines:[['Danışan','Tatilde iyiydim, dönünce yine “yetişmem lazım” hissi geldi.'],['Psikolog','Bu cümle aklından en çok ne zaman geçiyor?'],['Danışan','Toplantıdan hemen önce. Söz sırası bana gelmeden.']]}};
+ S.notes={c1:{text:'',done:false},e1:{text:'İlk seans. Geçiş dönemi ve iş yükü konuşuldu. Haftalık görüşme üzerinde anlaşıldı.',done:true},e2:{text:'Yıl sonu teslimleri nedeniyle uyku süresi kısalmış. Akşam rutini için küçük bir başlangıç belirlendi: telefon 23.00’te başka odada.',done:true},e3:{text:'Tatil dönüşü daha dinlenmiş. Toplantı öncesi gerginlik sürüyor. Nefes egzersizi verildi, gelecek seansta “hayır demek” konusuna dönülecek.',done:true},m1:{text:'Kariyer değişikliği seçenekleri listelendi.',done:true},c0:{text:'Sınav takvimi üzerinden haftalık plan çıkarıldı.',done:true},z2:{text:'Aile ziyareti sonrası değerlendirme yapıldı.',done:true},b2:{text:'',done:false},d2:{text:'İş görüşmesi hazırlığı konuşuldu.',done:true}};
  S.tasks=[t('t1','selin','elif',0,D(2)),t('t2','selin','elif',3,D(1)),t('t3','selin','elif',5,D(-26),{status:'bitti',doneAt:D(-27),ans:['İşte sürekli yetişmeye çalışıyorum, akşam da kafam kapanmıyor.','Hayır','Biraz daha sakin karar verebilmek.']}),t('t4','selin','elif',1,D(-6),{status:'bitti',doneAt:D(-7)}),t('t5','selin','elif',6,D(2)),
  t('t6','mert','elif',2,D(5)),t('t7','selin','can',1,D(3)),t('t8','selin','zeynep',3,D(0),{status:'bitti',doneAt:D(-1),ans:['3','2','Gece iki kez uyandım.']}),t('t9','selin','derya',0,D(1),{status:'bitti',doneAt:D(-1)}),t('t10','selin','burak',2,D(-1))];
  S.probs=[{id:'p1',p:'selin',c:'elif',title:'Toplantı öncesi gerginlik',st:'Çalışılıyor'},{id:'p2',p:'selin',c:'elif',title:'Uykuya geç dalma',st:'Azaldı'},{id:'p3',p:'selin',c:'elif',title:'Hayır demekte zorlanma',st:'Sırada'}];
@@ -68,7 +70,7 @@ function seed(){
  S.journal=[{id:'j1',c:'elif',date:D(-1),title:'Toplantıdan sonra',text:'Söz istemek için üç kez hazırlandım, dördüncüde konuştum. Sandığım kadar zor değildi.',sh:['selin']},{id:'j2',c:'elif',date:D(-3),title:'Pazar',text:'Annemle uzun uzun telefonda konuştuk. Eve dönünce pencereyi açıp biraz oturdum.',sh:[]},{id:'j3',c:'elif',date:D(-8),title:'Yeni defter',text:'Bu yıl kendime bir şey vaat etmiyorum. Yalnızca yazacağım.',sh:[]}];
  const log=a=>Object.fromEntries(a.map(n=>[D(n),1]));
  S.routines=[{id:'r1',c:'elif',title:'Telefonu 23.00’te bırak',log:log([-1,-2,-3,-4,-6,-7])},{id:'r2',c:'elif',title:'Sabah on dakika yürü',log:log([0,-1,-3,-5])},{id:'r3',c:'elif',title:'Akşam ilacımı al',log:log([-1,-2,-3,-4,-5,-6,-7,-8])}];
- S.goals=[{id:'g1',c:'elif',title:'Günde altı bardak su',n:4,of:7,u:'gün'},{id:'g2',c:'elif',title:'Ayda iki kitap bitir',n:1,of:2,u:'kitap'}];
+ S.goals=[{id:'g1',c:'elif',title:'Günde altı bardak su',per:'gun',from:D(-9),to:'',log:{[D(-1)]:1,[D(-2)]:1,[D(-3)]:0,[D(-4)]:1,[D(-5)]:1,[D(-7)]:1}},{id:'g2',c:'elif',title:'Haftada üç yürüyüş',per:'aralik',ds:[{from:D(-9),to:D(-3),st:1},{from:D(-2),to:D(4),st:null}]}];
  S.notices=[{id:'n1',c:'elif',p:'selin',text:'Cuma gününden önce uyku anketini doldurabilir misin?',task:'t2',date:D(0),read:false}];
  S.feed=[{p:'selin',c:'zeynep',date:D(-1),text:'uyku anketini tamamladı',go:'t8'},{p:'selin',c:'derya',date:D(-1),text:'nefes egzersizini tamamladı'}];
  S.pat={elif:{selin:[['“Yetişmem lazım”',14],['Toplantı ve söz alma',9],['Uyku ve geceler',7]],mert:[['Yeni iş, yeni şehir',6]]},can:{selin:[['Sınav ve zaman',11],['Aile beklentisi',5]]},derya:{selin:[['İş görüşmesi',8]]}};
@@ -97,10 +99,20 @@ const ap=id=>S.appts.find(a=>a.id==id),tk=id=>S.tasks.find(a=>a.id==id);
 const by=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
 const live=f=>S.appts.filter(a=>!a.off&&f(a)).sort(by);
 const at=(p,d,h)=>S.appts.find(a=>!a.off&&a.p==p&&a.date==d&&a.time==h);
-const slot=(p,d,h)=>S.slots.find(a=>a.p==p&&a.date==d&&a.time==h);
-const free=(p,type)=>S.slots.filter(s=>s.p==p&&!past(s)&&!at(p,s.date,s.time)&&(!type||s.types.includes(type)&&S.psy[p].types.includes(type))).sort(by);
+// seans türleri
+const pty=p=>Object.keys(S.types).filter(k=>S.types[k].p==p&&!S.types[k].off);
+const tn=k=>S.types[k].name+', '+MOD[S.types[k].mode].toLocaleLowerCase('tr'),td=k=>S.types[k].dur+' dk',isO=a=>S.types[a.type].mode=='online';
+// Açık saat: önce blokaj, sonra tek saatlik değişiklik, özel tarih, en son haftalık çalışma saati
+const blocked=(p,d,h)=>S.blocks.some(b=>b.p==p&&b.date==d&&b.time==h);
+function slot(p,d,h){if(blocked(p,d,h))return null;const all=pty(p),o=S.slots.find(a=>a.p==p&&a.date==d&&a.time==h),mk=l=>{const t=all.filter(k=>l.some(x=>!x.length||x.includes(k)));return t.length?{p,date:d,time:h,types:t}:null};
+ if(o)return mk([o.types]);const inn=b=>b.a<=h&&h<b.b,sp=S.hours[p].sp.filter(x=>x.from<=d&&d<=x.to).pop();if(sp)return !sp.off&&inn(sp)?mk([sp.t]):null;
+ const w=S.hours[p].week.filter(b=>b.days.includes(dow(d))&&inn(b));return w.length?mk(w.map(b=>b.t)):null}
+const free=(p,type)=>{const l=[];for(let i=0;i<28;i++)for(const h of SAAT){const d=D(i);if(past({date:d,time:h})||at(p,d,h))continue;const s=slot(p,d,h);if(s&&(!type||s.types.includes(type)||S.types[type].off&&s.types.some(k=>S.types[k].mode==S.types[type].mode)))l.push(s)}return l};
 const mood=c=>S.moods[c]||(S.moods[c]={});
 const who=sh=>sh.length?`<span class="see">${ic('goz')}${sh.map(p=>E(S.psy[p].name)).join(' ve ')} görüyor</span>`:`<span class="see">${ic('kilit')}Yalnızca sen görüyorsun</span>`;
+// not biçimleri
+const FMT={'':['Seans notu'],SOAP:['Öznel','Nesnel','Değerlendirme','Plan'],DAP:['Veri','Değerlendirme','Plan'],BIRP:['Davranış','Müdahale','Yanıt','Plan']};
+const nT=n=>!n?'':n.fmt?FMT[n.fmt].map((l,i)=>n.parts?.[i]?.trim()?l+': '+n.parts[i].trim():'').filter(Boolean).join('\n'):n.text||'';
 const KIND={egzersiz:'Egzersiz',anket:'Anket',form:'Form',onam:'Onam'};
 // Son seanstan sonraki seansa kadar olan günler. p verilirse yalnızca onunla paylaşılan kayıtlar.
 function strip(c,p){

@@ -20,4 +20,4 @@ Doğrudan açmak için adresin sonuna `#danisan`, `#psikolog` ya da `#yan-yana` 
 
 ## Güncelleme
 
-`main` dalına gönderilen her değişiklik GitHub Pages'te birkaç dakika içinde yayına girer.
+`main` dalına gönderilen her değişiklik GitHub Pages'te birkaç dakika içinde yayına girer. `.js` dosyaları değiştiğinde `index.html` içindeki `?v=` sayısını artırın; yoksa eski ziyaretçiler bir süre önceki sürümü görebilir.
